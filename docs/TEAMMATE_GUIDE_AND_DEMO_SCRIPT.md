@@ -360,3 +360,70 @@ echo "READY TO RECORD!"
 | **1:35–2:10** | Click **Analytics** (`/demo/analytics`) showing stacked Rework vs Passing bar chart, `auto` model table, and **Export Sanitised CSV**. Click **Acceptance Evidence** (`/demo/evidence`). | *"On **Analytics**, engineering leaders see failed rework vs passing spend stacked side by side, actual model distribution, and formula-safe CSV export. And **Acceptance Evidence** connects every credit directly to commit SHAs and external test assertions."* |
 | **2:10–2:38** | Click **Coverage & Caveats** (`/demo/coverage`). Highlight `Telemetry Scope & Boundaries` & `Security & Verification Guarantees`. | *"On **Coverage & Caveats**, CREWVALUE enforces direct-session-only attribution, excludes subagent turns, blocks self-reported acceptance, strips raw session keys before Cloudflare D1 sync, and keeps missing metrics as **Unknown**—never silently filled with zero."* |
 | **2:38–2:50** | Click **Overview** (`/demo`) back to hero CPAD card and hold cleanly. | *"By uniting isolated Kiro Crew sessions, deterministic accounting, and independent test evidence, CREWVALUE turns AI coding activity into auditable delivery economics—measuring the cost of verified software, not the appearance of progress."* |
+
+---
+
+## 6. 1st-Prize Demo Production Playbook (Before Hitting Record)
+
+Hackathon judges watch dozens of videos back-to-back. Follow this exact checklist to make the `< 3:00` video feel sharp, trustworthy, and unmistakably real:
+
+### Pre-Stage Your Screen (Zero Live Typing, Zero Waiting)
+1. **Turn On Do Not Disturb** (macOS Focus / Windows Focus Assist) so zero messages pop up.
+2. **Pre-open cleanly sized windows (`1920 × 1080`):**
+   - **Window 1 — Incognito Chrome at `110%` zoom (Bookmarks bar hidden: `Cmd+Shift+B` / `Ctrl+Shift+B`):** Open `https://crewvalue-dashboard.pages.dev/demo`. Incognito visually proves **zero login required** for judges.
+   - **Window 2 — GitHub or VS Code tab:** Pre-opened to `vocll/crewvalue-connector` (`app.json`) + `vocll/crewvalue-platform/.kiro/` so at `0:12–0:38` you can flash real repo artifacts in 5 seconds instead of scrolling walls of code.
+   - **Window 3 (Optional proof flash):** Terminal already showing the green test output (`46 passed` / `19 passed`) — glance for 2–3 seconds max if used, then return immediately to the dashboard UI.
+3. **OBS Studio Audio & Pacing Rules:**
+   - Do a **10-second mic check** first and play it back (clear voice, zero fan/keyboard rumble).
+   - Keep **80%+ of screen time inside the live UI** (`/demo`, `/demo/work-items/wi-task-a`, `/demo/analytics`, `/demo/coverage`).
+   - Hover slowly over exact numbers (`0.3467 credits`, `0.1727`, `proof-01-fail`, `proof-02-pass`, stacked red/green bars, `Unknown` disclosure) while speaking them.
+   - Aim to wrap talking at **`2:45–2:52`** (leaving buffer under the hard **`3:00`** limit).
+
+### The 3 Winning Takeaways Judges Should Remember
+1. **Real Problem & Counter-Intuitive Hook (`0:00`):** Token dashboards measure *activity*; CREWVALUE measures *verified software delivery* (`CPAD`).
+2. **Anti-Gaming Engineering (`0:55`):** An AI agent can **never** grade its own work — only external allowlisted `pytest` suites write `accepted`, and Attempt #1's failure cost (`0.1727`) stays permanently inside total `CPAD` (`0.3467`).
+3. **Zero-BS Integrity (`2:15`):** Raw session keys never touch the cloud (`session_hash` + `token_hash` only), missing metrics stay `Unknown` (never `$0`), and the public demo explicitly marks **`Recorded session`**.
+
+---
+
+## 7. 1-Minute Hands-On Connector API Check (Windows & macOS)
+
+If your teammate runs the standalone Connector backend (Terminal 3 on port `9100` with `CREWVALUE_ALLOW_LOCAL_DEV=true`) and wants to try creating a local workspace & run before opening `/docs`:
+
+**Windows PowerShell:**
+```powershell
+# 1. Create a local workspace in SQLite
+$ws = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:9100/api/workspaces" `
+  -ContentType "application/json" `
+  -Body '{"name":"demo-shop-local","register_cloud":false}'
+$ws
+
+# 2. Create a measurement run inside that workspace
+$run = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:9100/api/runs" `
+  -ContentType "application/json" `
+  -Body ("{`"workspace_id`":`"$($ws.id)`",`"goal`":`"Verify Task A filtering`"}")
+$run
+```
+
+**macOS / Bash (`curl`):**
+```zsh
+curl -sS -X POST http://127.0.0.1:9100/api/workspaces \
+  -H "Content-Type: application/json" \
+  -d '{"name":"demo-shop-local","register_cloud":false}'
+```
+
+Or simply open **http://127.0.0.1:9100/docs** in Chrome/Edge to browse and click **Try it out** on every endpoint interactively.
+
+> **Important:** `POST /api/attempts` dispatches a live session to Kiro Crew Desktop on `http://127.0.0.1:5476`. If Kiro Crew Desktop is not running locally, `POST /api/attempts` cannot open a live AI chat slot — use `uv run pytest -v` (specifically `tests/test_task_a_and_b_acceptance.py` and `tests/test_e2e_failure_retry_accounting.py`) to run the complete offline end-to-end attempt/retry/acceptance simulation against real `fixtures/crewvalue-demo-shop`.
+
+---
+
+## 8. Quick Troubleshooting FAQ
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Orange banner on `localhost:5173/demo`: *"Displaying offline Recorded Baseline Snapshot"* | Local Worker (`:8787`) isn't running, or `dashboard/.env` doesn't match Worker URL. | Start Terminal 1 (`worker/ npm run dev`), or set `VITE_API_BASE_URL=https://crewvalue-api.deadwalkers008.workers.dev` in `dashboard/.env` and restart Vite. |
+| `401 unauthorized` calling `http://127.0.0.1:9100/api/...` | Security feature: backend fails closed without Kiro Crew HMAC proxy headers. | Export `CREWVALUE_ALLOW_LOCAL_DEV=true` before starting `server.py` locally. |
+| `npm ci` fails in `crewvalue-connector/ui` looking for `@kirocrew/app-sdk` | Host SDK is provided by Kiro Crew at runtime, not public npm registry. | Ensure `crewvalue-connector/ui/.npmrc` (`legacy-peer-deps=true`) is present or run `npm install --legacy-peer-deps`. |
+| Connector `pytest` complains Worker / `esbuild` missing | Repos are not side-by-side or `crewvalue-platform/worker` deps weren't installed first. | Place both repos under the same parent folder (`crewvalue/`) and run `npm ci` inside `crewvalue-platform/worker` first. |
+| Windows `server.py` fails looking for `.venv/bin/python` | `server.py` fallback targets POSIX `.venv/bin/python`. | Always launch via `uv run python server.py` or `.venv\Scripts\python.exe server.py` on Windows. |
