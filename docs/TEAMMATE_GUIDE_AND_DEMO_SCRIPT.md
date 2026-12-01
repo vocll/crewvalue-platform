@@ -1,11 +1,31 @@
-# CREWVALUE — Teammate Onboarding, Cross-Platform Setup & Demo Recording Guide
+# CREWVALUE — Complete Beginner Onboarding, Windows/macOS Setup & Demo Guide
 
-> **Quick Links**
-> - **Public Dashboard:** https://crewvalue-dashboard.pages.dev/demo
-> - **Cloud Worker Health:** https://crewvalue-api.deadwalkers008.workers.dev/health
-> - **Main Platform Repo:** https://github.com/vocll/crewvalue-platform
-> - **Native Connector Repo:** https://github.com/vocll/crewvalue-connector
+> **Start Here If You Have Never Seen Kiro, Kiro Crew, Cloudflare Workers, or This Project Before.**
+>
+> - **Live Public Dashboard (Open Now — Zero Install):** https://crewvalue-dashboard.pages.dev/demo
+> - **Live Cloud API Health Check:** https://crewvalue-api.deadwalkers008.workers.dev/health
+> - **Main Platform Repo (`crewvalue-platform`):** https://github.com/vocll/crewvalue-platform
+> - **Native Connector Repo (`crewvalue-connector`):** https://github.com/vocll/crewvalue-connector
 > - **Related Docs:** [`DEMO_RUNBOOK.md`](DEMO_RUNBOOK.md) · [`SUBMISSION_COPY.md`](SUBMISSION_COPY.md) · [`README.md`](../README.md)
+
+---
+
+## 0. Glossary: What Are All These Tools? (From Zero)
+
+If you have never worked with Kiro, Cloudflare Workers, or `uv`, read this table first so every word in the setup makes sense:
+
+| Term | What It Actually Is | How CREWVALUE Uses It |
+|---|---|---|
+| **Kiro** | An AI software development IDE and spec-driven agent platform (built around structured `.kiro/` specs, steering rules, hooks, and agents). | Used to plan and build CREWVALUE (`steering/`, `specs/`, `hooks/`) and run AI coding sessions cleanly. |
+| **`.kiro/` folder** | A folder at the root of `crewvalue-platform/` storing our design specs, architectural rules (`steering/`), and automation checks (`hooks/`). | Required hackathon artifact showing structured spec-driven engineering with Kiro. |
+| **Kiro Crew (`kiro-crew`)** *(sometimes misheard as "crawler" / "crew")* | A desktop agent host/orchestrator (version `0.13.1`) that manages AI coding chat sessions, subagents, per-turn credit telemetry (`/api/usage/turns`), and plugins ("Crew Apps"). | Acts as the runtime host that installs `crewvalue-connector` as a native plugin app via `app.json`. |
+| **CREWVALUE Connector (`crewvalue-connector`)** | **Our local plugin app** that plugs into Kiro Crew. Has a React UI (`ui/dist/index.mjs`) and a local Python **FastAPI** backend (`127.0.0.1:9100`) with a local **SQLite** database. | Creates 1 dedicated Kiro session per coding attempt, fetches turn credits, runs real `pytest` checks, and syncs clean metrics to the cloud. |
+| **Cloudflare Workers + Hono** | Serverless JavaScript/TypeScript backend running on Cloudflare's edge (`worker/`). Hono is the lightweight API router (similar to Express/FastAPI). | Hosts our public/cloud API (`POST /v1/workspaces`, `POST /v1/ingest/batch`, `GET /v1/demo/summary`). |
+| **Cloudflare D1** | Serverless SQLite database attached directly to our Cloudflare Worker (`crewvalue-production`). | Stores sanitised runs, work items, attempts, usage turns, acceptance test results, and hashed tokens in the cloud. |
+| **Cloudflare Pages** | Static frontend hosting for our public React dashboard (`dashboard/dist`). | Hosts `https://crewvalue-dashboard.pages.dev` so anyone (including judges) can browse `/demo` without logging in. |
+| **Wrangler** | Cloudflare's official CLI tool (`npx wrangler ...`). | Used to run the Worker locally (`npm run dev`), apply D1 SQL migrations, and deploy to Cloudflare. |
+| **`uv`** | Fast modern Python package & virtual environment manager (replaces manual `pip` + `venv` setup). | Installs Python dependencies from `uv.lock` cleanly and runs `pytest` / `ruff` / FastAPI (`uv run ...`). |
+| **FastAPI + Uvicorn** | Python web API framework + server running locally inside `crewvalue-connector/backend`. | Exposes local endpoints (`/api/workspaces`, `/api/runs`, `/api/attempts`, `/docs` Swagger UI) for the Connector UI. |
 
 ---
 
@@ -15,15 +35,28 @@
 **CREWVALUE — The Economics of Verified AI Work.** Stop measuring how much AI works; start measuring how much **verified** work AI delivers.
 
 ### Why does this exist?
-AI coding agents can generate code, consume credits, and report *"Task complete!"* even while the software still fails its acceptance tests. When the developer retries, Attempt #1’s wasted credits often disappear from simple summaries. Teams cannot easily answer: *"How many credits did it actually take—including failed retries—to ship one independently verified feature?"*
+AI coding agents can generate code, burn credits, and claim *"Task complete!"* while the code still fails its acceptance tests. When the developer retries, Attempt #1’s wasted credits often get forgotten or lost in generic usage charts. Teams cannot easily tell: *"How many credits did it actually take—including failed retries—to ship one verified feature?"*
 
 ### What does CREWVALUE do?
-CREWVALUE acts as a **financial ledger + QA auditor for AI coding work**, split into two repositories:
+Think of CREWVALUE as a **financial ledger + QA auditor for AI coding work**:
 
-1. **`crewvalue-connector` (Local Kiro Crew Native App):**
-   Runs inside Kiro Crew (`React UI` + local `FastAPI / SQLite` backend). For each coding task attempt, it creates **one isolated app-owned Kiro session**, retrieves direct-session turn credits from Kiro Crew, runs an **independent external `pytest` verification suite** (the agent cannot grade its own work), keeps failed-attempt spend in the books, and syncs strictly sanitised metrics to the cloud.
-2. **`crewvalue-platform` (Public Cloud API + Web Dashboard):**
-   Runs on Cloudflare Workers, D1 (SQLite), and Cloudflare Pages (`https://crewvalue-dashboard.pages.dev`). Anyone can open `/demo` without logging in to inspect **CPAD (Cost Per Accepted Deliverable)**, rework spend vs passing spend, test evidence, and explicit measurement caveats.
+```text
+  [ Developer inside Kiro Crew Desktop ]
+        │
+        ▼  Creates Work Item + Definition of Done
+  [ CREWVALUE Connector (Local Python + SQLite) ]
+        ├──► 1. Opens ONE dedicated Kiro session per attempt (POST /api/chat)
+        ├──► 2. Collects direct-session turn credits (/api/usage/turns, subagents excluded)
+        ├──► 3. Runs external allowlisted pytest suite on crewvalue-demo-shop
+        │       (LLM self-report CANNOT mark a task accepted!)
+        ├──► 4. Keeps failed Attempt #1 cost in totals; Attempt #2 gets a fresh session
+        └──► 5. Strips raw session keys & secrets -> HTTPS POST /v1/ingest/batch
+                                                        │
+                                                        ▼
+  [ CREWVALUE Platform (Cloudflare Worker + D1 + Pages) ]
+        └──► Public logged-out Dashboard: https://crewvalue-dashboard.pages.dev/demo
+             Shows CPAD, Rework vs Passing Spend, Acceptance Evidence & Caveats
+```
 
 ### The Core Formula
 ```text
@@ -31,10 +64,10 @@ CPAD = Total observed direct-session expenditure across cohort (failed + passed 
        / Number of independently accepted deliverables
 ```
 
-In our captured Kiro Crew `0.13.1` proof cohort (`crewvalue-demo-shop`, captured `30 Nov 2026, 23:45:42 IST`):
-- **Attempt #1** failed `pytest` (`0.1727` credits spent).
-- **Attempt #2** ran in a separate dedicated session and passed `pytest` (`0.1739` credits spent).
-- **Total Cohort CPAD = `0.3467 credits`** (`0.1727 + 0.1739` retained — failed spend is never hidden).
+In our recorded Kiro Crew `0.13.1` proof cohort (`crewvalue-demo-shop`, captured `30 Nov 2026, 23:45:42 IST`):
+- **Attempt #1** failed `pytest` (`0.1727` credits spent, `245.937 s`).
+- **Attempt #2** got a separate fresh session and passed `pytest` (`0.1739` credits spent, `212.731 s`).
+- **Total Cohort CPAD = `0.3467 credits`** (`0.1727 + 0.1739` — Attempt #1's failure stays inside total spend).
 
 ---
 
@@ -45,11 +78,11 @@ In our captured Kiro Crew `0.13.1` proof cohort (`crewvalue-demo-shop`, captured
 Defined in `crewvalue-connector/app.json` and `crewvalue-connector/ui/src/App.tsx`:
 
 1. **`1. Workspace` (`WorkspaceScreen`)**  
-   Creates a local workspace in SQLite (`POST /api/workspaces`) and optionally pairs with the Cloudflare Worker (`POST /v1/workspaces`) to receive a one-time `cvw_` bearer token.
+   Creates a local workspace in SQLite (`POST /api/workspaces`) and optionally pairs it with the Cloudflare Worker (`POST /v1/workspaces`) to receive a one-time `cvw_` bearer token.
 2. **`2. Task Launcher` (`TaskLauncherScreen`)**  
    Creates a measurement **Run** and **Work Items** (`POST /api/runs`, `POST /api/work-items`) with an explicit **Definition of Done**.
 3. **`3. Execution` (`ExecutionScreen`)**  
-   Launches an attempt (`POST /api/attempts`). Enforces **1:1 session attribution**: creates one app-owned Kiro Crew slot (`crewvalue-connector-*` via `POST /api/chat`) per attempt so retries receive separate sessions.
+   Launches an attempt (`POST /api/attempts`). Enforces **1:1 session attribution**: creates one app-owned Kiro Crew slot (`crewvalue-connector-*` via `POST /api/chat`) per attempt so retries never reuse the old session.
 4. **`4. Verification` (`VerificationScreen`)**  
    Executes an **allowlisted external test suite** (`task-a-pytest`, `task-b-pytest`, `full-pytest`) via `POST /api/attempts/{attempt_id}/acceptance` inside `fixtures/crewvalue-demo-shop`. Records `suite_version`, git `commit_sha`, and individual test outcomes (`acceptance_runs`, `test_results`). Agent self-report never marks a deliverable `accepted`.
 5. **`5. Usage` (`UsageScreen`)**  
@@ -81,83 +114,130 @@ Defined in `crewvalue-connector/app.json` and `crewvalue-connector/ui/src/App.ts
 - **Idempotency:** Batches carry deterministic content-addressed `batch_id` / `idempotency_key`; repeated batch deliveries or monotonic `snapshot_version` refreshes never double-count turns (`UNIQUE(attempt_id, ordinal)`).
 - **Non-Zero-Fill Policy:** Missing usage forces `coverage_status` to `partial` or `unavailable` (`null` -> `Unknown`), and `0` accepted deliverables yields `CPAD = N/A`.
 
-### Tech Stack Summary
-| Layer | Stack | Location / Port |
-|---|---|---|
-| Native Kiro Crew UI | React 18, TypeScript, Vite (`ui/dist/index.mjs`), `@kirocrew/app-sdk` | Host plugin in Kiro Crew |
-| Connector Backend | Python 3.12+ / 3.14, FastAPI, Uvicorn, Pydantic v2, `httpx`, SQLite | `127.0.0.1:9100` |
-| Cloud API | TypeScript, Hono, Zod on Cloudflare Workers + D1 (`SQLite`) | `https://crewvalue-api.deadwalkers008.workers.dev` |
-| Public Dashboard | React 18, Tailwind CSS, Recharts, React Router v6 on Cloudflare Pages | `https://crewvalue-dashboard.pages.dev` |
+### Three Ways to Run CREWVALUE
+1. **View Live Cloud Demo (Zero Install):** Open https://crewvalue-dashboard.pages.dev/demo in any browser.
+2. **Run Full Local Stack Without Kiro Crew (Standalone Dev Mode):** Run Worker (`localhost:8787`), Dashboard (`localhost:5173`), and Connector FastAPI (`localhost:9100` with `CREWVALUE_ALLOW_LOCAL_DEV=true`). You can test every API endpoint via `http://127.0.0.1:9100/docs`, run `pytest` acceptance checks, and run all automated test suites. *(Note: Launching a real AI chat session via `POST /api/attempts` requires an active Kiro Crew host on `127.0.0.1:5476`.)*
+3. **Run Inside Kiro Crew Desktop (`app.json` Native Mode):** Kiro Crew discovers `crewvalue-connector/app.json`, starts `backend/server.py` automatically with `KIROCREW_PROXY_SECRET` and `KIROCREW_GATEWAY_ORIGIN`, verifies HMAC headers, and embeds `ui/dist/index.mjs` at `/apps/crewvalue-connector`.
 
 ---
 
-## 4. Quick Setup & Verification Guide
+## 4. Complete Setup Guide From Scratch (Windows + macOS)
 
-> **Folder Layout Rule:** Clone **both** repositories side-by-side inside the same parent directory (`crewvalue/`) so cross-repo contract and E2E tests resolve `../crewvalue-platform/worker`.
+### Part A — Windows From-Scratch Setup (PowerShell)
 
-### A. Windows Setup Guide (PowerShell)
+#### Step 1: Install Required Tools (One-Time Setup)
+Open **PowerShell** and check/install the 4 prerequisites:
 
-**Prerequisites:** Git, Node.js 20+ LTS, Python 3.12+, and `uv` (`powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`).
+1. **Git:** Download from https://git-scm.com/download/win (or run `winget install --id Git.Git -e`).
+2. **Node.js 20+ LTS (includes `npm`):** Download from https://nodejs.org (or run `winget install OpenJS.NodeJS.LTS`).
+3. **Python 3.12+:** Download from https://www.python.org/downloads/windows/ (**check "Add Python to PATH"** during install, or run `winget install Python.Python.3.12`).
+4. **`uv` (Python environment manager):**
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+5. **Close and reopen PowerShell**, then verify all 4 tools respond:
+   ```powershell
+   git --version
+   node -v
+   npm -v
+   python --version
+   uv --version
+   ```
 
-#### 1. Clone Both Repositories
+#### Step 2: Clone Both Repositories Side-by-Side
+> **Critical:** Clone both repos into the **same parent folder** (`crewvalue\`) so cross-repo contract tests find `..\crewvalue-platform\worker`.
+
 ```powershell
-mkdir crewvalue
-cd crewvalue
+mkdir C:\dev\crewvalue
+cd C:\dev\crewvalue
 git clone https://github.com/vocll/crewvalue-platform.git
 git clone https://github.com/vocll/crewvalue-connector.git
 ```
 
-#### 2. Platform Worker & Dashboard (`crewvalue-platform`)
+#### Step 3: Set Up, Seed & Test the Cloud Platform Locally (`crewvalue-platform`)
+
+**3a. Worker API (`worker/`)**
 ```powershell
-# Worker typecheck + Vitest D1/security tests
-cd crewvalue-platform\worker
+cd C:\dev\crewvalue\crewvalue-platform\worker
 copy .dev.vars.example .dev.vars
 npm ci
 npm run typecheck
 npm test
 
-# Dashboard build + SSR route tests
-cd ..\dashboard
+# Create local D1 SQLite emulator DB and load the recorded proof dataset:
+npx wrangler d1 migrations apply crewvalue-production --local
+npx wrangler d1 execute crewvalue-production --local --file=seeds/0001_recorded_demo.sql
+```
+
+**3b. Public Dashboard (`dashboard/`)**
+```powershell
+cd C:\dev\crewvalue\crewvalue-platform\dashboard
 copy .env.example .env
-# Optional: set VITE_API_BASE_URL=https://crewvalue-api.deadwalkers008.workers.dev in .env
 npm ci
 npm run build
 npm test
-npm run dev
-# Opens http://localhost:5173/demo
 ```
+> By default `.env` points `VITE_API_BASE_URL=http://127.0.0.1:8787` (local Worker). To point your local dev dashboard at the **live production Worker**, edit `.env` to:
+> `VITE_API_BASE_URL=https://crewvalue-api.deadwalkers008.workers.dev`
 
-#### 3. Connector Backend & UI (`crewvalue-connector`)
+#### Step 4: Set Up & Test the Connector (`crewvalue-connector`)
+
+**4a. Python Backend (`backend/`)**
 ```powershell
-cd ..\..\crewvalue-connector\backend
+cd C:\dev\crewvalue\crewvalue-connector\backend
 copy .env.example .env
 uv sync
 uv run ruff check app tests scripts server.py
 uv run pytest -v
 ```
+*(You should see all backend tests pass, including cross-repo contract and Worker bridge tests.)*
 
-> **Windows Launch Note:** In `backend/server.py`, the bare-python fallback re-exec points to `.venv/bin/python`. On Windows PowerShell, always start `server.py` through `uv` or `.venv\Scripts\python.exe` so `fastapi` and `uvicorn` load directly:
+**4b. Connector UI Bundle (`ui/`) & Demo Fixture (`fixtures/crewvalue-demo-shop/`)**
 ```powershell
-$env:CREWVALUE_ALLOW_LOCAL_DEV = "true"
-uv run python server.py
-# Or: .venv\Scripts\python.exe server.py
-# Verify in a 2nd terminal: Invoke-RestMethod http://127.0.0.1:9100/health
-```
-
-Build Connector UI and check fixture baseline tests:
-```powershell
-cd ..\ui
+cd C:\dev\crewvalue\crewvalue-connector\ui
+# ui\.npmrc already sets legacy-peer-deps=true for host-provided @kirocrew/app-sdk
 npm ci
 npm run typecheck
 npm run build
 
-cd ..\fixtures\crewvalue-demo-shop
+cd C:\dev\crewvalue\crewvalue-connector\fixtures\crewvalue-demo-shop
 ..\..\backend\.venv\Scripts\pytest.exe tests\test_baseline.py -v
 ```
 
+#### Step 5: Run All Services Locally on Windows (3 PowerShell Windows)
+
+- **Terminal 1 — Local Worker API (`http://127.0.0.1:8787`):**
+  ```powershell
+  cd C:\dev\crewvalue\crewvalue-platform\worker
+  npm run dev
+  ```
+- **Terminal 2 — Local Dashboard UI (`http://localhost:5173/demo`):**
+  ```powershell
+  cd C:\dev\crewvalue\crewvalue-platform\dashboard
+  npm run dev
+  ```
+- **Terminal 3 — Local Connector FastAPI (`http://127.0.0.1:9100`):**
+  > **Windows Note:** `server.py`'s fallback auto-venv path uses POSIX `.venv/bin/python`, so always launch via `uv run python server.py` or `.venv\Scripts\python.exe server.py`.
+  ```powershell
+  cd C:\dev\crewvalue\crewvalue-connector\backend
+  $env:CREWVALUE_ALLOW_LOCAL_DEV = "true"
+  uv run python server.py
+  ```
+  Then open **http://127.0.0.1:9100/docs** in your browser to inspect/try every local Connector endpoint, or test with:
+  ```powershell
+  Invoke-RestMethod http://127.0.0.1:9100/health
+  Invoke-RestMethod http://127.0.0.1:8787/v1/demo/summary
+  ```
+
+#### Step 6: Loading Inside Kiro Crew Desktop (If Running Kiro Crew `0.13.1+`)
+If you install Kiro Crew Desktop:
+1. Build the UI bundle first (`cd crewvalue-connector\ui && npm ci && npm run build` so `ui\dist\index.mjs` exists) and sync Python deps (`cd crewvalue-connector\backend && uv sync`).
+2. Add/point Kiro Crew to the `C:\dev\crewvalue\crewvalue-connector` app directory (containing `app.json`).
+3. Kiro Crew reads `app.json`, launches `backend/server.py`, injects `KIROCREW_GATEWAY_ORIGIN` (`http://127.0.0.1:5476`) + `KIROCREW_PROXY_SECRET`, and opens the **CREWVALUE** sidebar item (`/apps/crewvalue-connector`) displaying the 6-tab Connector UI.
+
 ---
 
-### B. macOS Setup & Pre-Demo Script (`zsh`)
+### Part B — macOS Setup & Pre-Demo Script (`zsh`)
 
 Run this pre-demo smoke script before recording to verify production Cloudflare endpoints, all 8 dashboard routes, and local automated tests:
 
