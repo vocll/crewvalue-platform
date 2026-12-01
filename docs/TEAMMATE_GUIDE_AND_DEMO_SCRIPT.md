@@ -123,6 +123,37 @@ Defined in `crewvalue-connector/app.json` and `crewvalue-connector/ui/src/App.ts
 
 ## 4. Complete Setup Guide From Scratch (Windows + macOS)
 
+### Where to Place Both Repositories (Folder Layout Map)
+
+You **must** place both repositories side-by-side inside the same parent directory (`crewvalue/` on Windows, or `kiroween-impl/` on macOS). Do **not** nest one repo inside the other, and do **not** put them in separate unrelated folders—cross-repo contract and E2E integration tests in `crewvalue-connector/backend/tests/` resolve `../../crewvalue-platform/worker` relative to the parent directory.
+
+```text
+crewvalue/                                  <-- Shared parent folder (e.g. C:\dev\crewvalue or ~/kiroween-impl)
+├── crewvalue-platform/                     <-- Repo 1: Cloud API + Dashboard + .kiro specs
+│   ├── .kiro/                              <-- Specs, steering rules, hooks
+│   ├── shared/contracts/                   <-- Canonical TypeScript types + recorded snapshot JSON
+│   ├── worker/                             <-- Terminal 1: Cloudflare Worker API (Port 8787)
+│   └── dashboard/                          <-- Terminal 2: Public React Dashboard (Port 5173)
+│
+└── crewvalue-connector/                    <-- Repo 2: Kiro Crew Native App
+    ├── app.json                            <-- Native app manifest for Kiro Crew Desktop
+    ├── ui/                                 <-- Connector React plugin -> builds ui/dist/index.mjs
+    ├── backend/                            <-- Terminal 3: Python FastAPI + SQLite (Port 9100)
+    └── fixtures/crewvalue-demo-shop/       <-- Target demo Python repo checked by pytest
+```
+
+**Order & What Runs From Where:**
+
+| Step / Terminal | Repo & Exact Folder | Command Purpose | Local URL / Output |
+|---|---|---|---|
+| **Install First** | `crewvalue-platform/worker/` | Installs `esbuild` + Wrangler needed by Worker AND Connector tests | `node_modules/` + local D1 |
+| **Terminal 1** | `crewvalue-platform/worker/` | Runs Cloud API + local D1 SQLite emulator | `http://127.0.0.1:8787` |
+| **Terminal 2** | `crewvalue-platform/dashboard/` | Runs Public Web Dashboard (`VITE_API_BASE_URL` -> Worker) | `http://localhost:5173/demo` |
+| **Build UI Once** | `crewvalue-connector/ui/` | Compiles host plugin bundle for Kiro Crew | `ui/dist/index.mjs` |
+| **Terminal 3** | `crewvalue-connector/backend/` | Runs Connector FastAPI + SQLite (`CREWVALUE_ALLOW_LOCAL_DEV=true`) | `http://127.0.0.1:9100/docs` |
+
+---
+
 ### Part A — Windows From-Scratch Setup (PowerShell)
 
 #### Step 1: Install Required Tools (One-Time Setup)
@@ -183,6 +214,7 @@ npm test
 #### Step 4: Set Up & Test the Connector (`crewvalue-connector`)
 
 **4a. Python Backend (`backend/`)**
+> **Run `crewvalue-platform\worker` (`npm ci`) BEFORE running backend tests**, because cross-repo E2E tests compile the Worker via `esbuild`.
 ```powershell
 cd C:\dev\crewvalue\crewvalue-connector\backend
 copy .env.example .env
@@ -190,7 +222,8 @@ uv sync
 uv run ruff check app tests scripts server.py
 uv run pytest -v
 ```
-*(You should see all backend tests pass, including cross-repo contract and Worker bridge tests.)*
+> **Windows `esbuild` note:** `test_outbox_worker_contract.py` and `test_cloud_sync_e2e.py` invoke `crewvalue-platform\worker\node_modules\.bin\esbuild`. If Windows raises `[WinError 193]` on the POSIX `.bin\esbuild` shim, run the local unit/API/invariant suite with:
+> `uv run pytest -v -k "not outbox_worker_contract and not cloud_sync_e2e"`
 
 **4b. Connector UI Bundle (`ui/`) & Demo Fixture (`fixtures/crewvalue-demo-shop/`)**
 ```powershell
@@ -237,9 +270,44 @@ If you install Kiro Crew Desktop:
 
 ---
 
-### Part B — macOS Setup & Pre-Demo Script (`zsh`)
+### Part B — macOS Full Setup, Run & Pre-Demo Script (`zsh`)
 
-Run this pre-demo smoke script before recording to verify production Cloudflare endpoints, all 8 dashboard routes, and local automated tests:
+#### 1. Clone Both Repos Side-by-Side (Skip if Already Present)
+```zsh
+mkdir -p ~/dev/crewvalue && cd ~/dev/crewvalue
+git clone https://github.com/vocll/crewvalue-platform.git
+git clone https://github.com/vocll/crewvalue-connector.git
+```
+
+#### 2. Install, Seed & Run Locally on macOS (3 Terminals)
+
+- **Terminal 1 — Local Worker API (`http://127.0.0.1:8787`):**
+  ```zsh
+  cd ~/dev/crewvalue/crewvalue-platform/worker
+  cp -n .dev.vars.example .dev.vars
+  npm ci
+  npx wrangler d1 migrations apply crewvalue-production --local
+  npx wrangler d1 execute crewvalue-production --local --file=seeds/0001_recorded_demo.sql
+  npm run dev
+  ```
+- **Terminal 2 — Local Dashboard UI (`http://localhost:5173/demo`):**
+  ```zsh
+  cd ~/dev/crewvalue/crewvalue-platform/dashboard
+  cp -n .env.example .env
+  npm ci
+  npm run dev
+  ```
+- **Terminal 3 — Local Connector FastAPI (`http://127.0.0.1:9100/docs`):**
+  ```zsh
+  cd ~/dev/crewvalue/crewvalue-connector/backend
+  cp -n .env.example .env
+  uv sync
+  CREWVALUE_ALLOW_LOCAL_DEV=true CREWVALUE_CLOUD_URL="https://crewvalue-api.deadwalkers008.workers.dev" uv run python server.py
+  ```
+  *(Note: When offline on your machine without reinstalling, add `--offline` to `uv run --offline ...`.)*
+
+#### 3. One-Shot Pre-Demo Verification Script (`zsh`)
+Run this before recording to verify production Cloudflare endpoints, all 8 dashboard routes, and local automated tests:
 
 ```zsh
 #!/bin/zsh
@@ -271,13 +339,6 @@ echo "3. Running Worker, Dashboard, and Connector tests..."
 (cd "$ROOT/crewvalue-connector/backend" && uv run --offline ruff check app tests scripts server.py && uv run --offline pytest -q)
 
 echo "READY TO RECORD!"
-```
-
-Optional standalone local Connector backend launch on macOS:
-```zsh
-cd crewvalue-connector/backend
-CREWVALUE_ALLOW_LOCAL_DEV=true CREWVALUE_CLOUD_URL="https://crewvalue-api.deadwalkers008.workers.dev" uv run --offline python server.py
-# Health: curl http://127.0.0.1:9100/health | Docs: http://127.0.0.1:9100/docs
 ```
 
 ---
