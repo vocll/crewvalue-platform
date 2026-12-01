@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "batch_id": "recorded-proof-20261130",
+  "generated_at": "2026-11-30T18:15:42Z",
+  "workspace_id": "ws-recorded-demo-01",
+  "runs": [
+    {
+      "id": "run-recorded-01",
+      "workspace_id": "ws-recorded-demo-01",
+      "goal": "Implement and verify product-status filtering in crewvalue-demo-shop",
+      "status": "completed",
+      "created_at": "2026-11-30T18:10:13Z",
+      "completed_at": "2026-11-30T18:15:42Z"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "wi-task-a",
+      "run_id": "run-recorded-01",
+      "title": "Task A: Implement product-status filtering",
+      "definition_of_done": "Filter products cleanly by status (active/draft/archived/all) and pass external pytest acceptance suite.",
+      "status": "accepted",
+      "created_at": "2026-11-30T18:10:13Z",
+      "updated_at": "2026-11-30T18:15:42Z"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "att-1",
+      "work_item_id": "wi-task-a",
+      "attempt_no": 1,
+      "session_hash": "ef5eee79e8d0c897fb4386ae00000001",
+      "status": "failed",
+      "started_at": "2026-11-30T18:10:13Z",
+      "ended_at": "2026-11-30T18:12:08Z",
+      "coverage_status": "complete"
+    },
+    {
+      "id": "att-2",
+      "work_item_id": "wi-task-a",
+      "attempt_no": 2,
+      "session_hash": "4408422476b4ef27654f08a800000002",
+      "status": "completed",
+      "started_at": "2026-11-30T18:10:56Z",
+      "ended_at": "2026-11-30T18:15:42Z",
+      "coverage_status": "complete"
+    }
+  ],
+  "usage_turns": [
+    {
+      "id": "turn-1-1",
+      "attempt_id": "att-1",
+      "ordinal": 1,
+      "occurred_at": "2026-11-30T18:14:27Z",
+      "model": "auto",
+      "credits": 0.1727430734660033,
+      "cost": null,
+      "duration_ms": 245937,
+      "tokens_in": null,
+      "tokens_out": null,
+      "snapshot_version": 1
+    },
+    {
+      "id": "turn-2-1",
+      "attempt_id": "att-2",
+      "ordinal": 1,
+      "occurred_at": "2026-11-30T18:14:30Z",
+      "model": "auto",
+      "credits": 0.17393444494195687,
+      "cost": null,
+      "duration_ms": 212731,
+      "tokens_in": null,
+      "tokens_out": null,
+      "snapshot_version": 1
+    }
+  ],
+  "acceptance_runs": [
+    {
+      "id": "acc-1",
+      "attempt_id": "att-1",
+      "suite_version": "demo-shop-task-a-v1",
+      "status": "failed",
+      "commit_sha": "proof-01-fail",
+      "started_at": "2026-11-30T18:12:07Z",
+      "completed_at": "2026-11-30T18:12:08Z"
+    },
+    {
+      "id": "acc-2",
+      "attempt_id": "att-2",
+      "suite_version": "demo-shop-task-a-v1",
+      "status": "passed",
+      "commit_sha": "proof-02-pass",
+      "started_at": "2026-11-30T18:14:56Z",
+      "completed_at": "2026-11-30T18:15:42Z"
+    }
+  ],
+  "test_results": [
+    {
+      "id": "tr-1",
+      "acceptance_run_id": "acc-1",
+      "test_id": "test_shop.py::test_filter_by_active_status",
+      "status": "failed",
+      "duration_ms": 5,
+      "summary": "AssertionError: assert ['p1', 'p2', 'p3'] == ['p1']"
+    },
+    {
+      "id": "tr-2",
+      "acceptance_run_id": "acc-1",
+      "test_id": "test_shop.py::test_filter_by_draft_status",
+      "status": "failed",
+      "duration_ms": 5,
+      "summary": "AssertionError: assert ['p1', 'p2', 'p3'] == ['p2']"
+    },
+    {
+      "id": "tr-3",
+      "acceptance_run_id": "acc-2",
+      "test_id": "test_shop.py::suite_passed",
+      "status": "passed",
+      "duration_ms": 4,
+      "summary": "3 passed in 0.00s"
+    }
+  ],
+  "activity_events": [
+    {
+      "id": "evt-1",
+      "workspace_id": "ws-recorded-demo-01",
+      "event_type": "run_created",
+      "occurred_at": "2026-11-30T18:10:13Z",
+      "idempotency_key": "rec-evt-1",
+      "payload_version": 1
+    },
+    {
+      "id": "evt-2",
+      "workspace_id": "ws-recorded-demo-01",
+      "event_type": "attempt_started",
+      "occurred_at": "2026-11-30T18:10:14Z",
+      "idempotency_key": "rec-evt-2",
+      "payload_version": 1
+    },
+    {
+      "id": "evt-3",
+      "workspace_id": "ws-recorded-demo-01",
+      "event_type": "acceptance_failed",
+      "occurred_at": "2026-11-30T18:12:08Z",
+      "idempotency_key": "rec-evt-3",
+      "payload_version": 1
+    },
+    {
+      "id": "evt-4",
+      "workspace_id": "ws-recorded-demo-01",
+      "event_type": "attempt_started",
+      "occurred_at": "2026-11-30T18:10:56Z",
+      "idempotency_key": "rec-evt-4",
+      "payload_version": 1
+    },
+    {
+      "id": "evt-5",
+      "workspace_id": "ws-recorded-demo-01",
+      "event_type": "usage_refreshed",
+      "occurred_at": "2026-11-30T18:14:30Z",
+      "idempotency_key": "rec-evt-5",
+      "payload_version": 1
+    },
+    {
+      "id": "evt-6",
+      "workspace_id": "ws-recorded-demo-01",
+      "event_type": "acceptance_passed",
+      "occurred_at": "2026-11-30T18:15:42Z",
+      "idempotency_key": "rec-evt-6",
+      "payload_version": 1
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "crewvalue-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-30",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "APP_ENV": "production",
+    "CORS_ORIGIN": "https://crewvalue-dashboard.pages.dev",
+    "PUBLIC_DEMO_WORKSPACE_ID": "ws-recorded-demo-01"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "crewvalue-production",
+      "database_id": "83b538cb-2062-402e-9d45-9428ac8b364f",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

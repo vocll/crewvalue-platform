@@ -1,0 +1,24 @@
+# Dependencies & build outputs
+node_modules/
+dashboard/dist/
+worker/dist/
+.wrangler/
+
+# Local secrets & environment files
+.env
+.env.*
+!.env.example
+.dev.vars
+*.local
+
+# Logs & OS
+*.log
+.DS_Store
+
+# Test & coverage caches
+coverage/
+playwright-report/
+test-results/
+.vitest/
+
+# IMPORTANT: Never ignore root .kiro/ — it is a required submission artefact.

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "batch_id": "batch-001",
+  "generated_at": "2026-12-01T02:25:00Z",
+  "workspace_id": "ws-demo-01",
+  "runs": [
+    {
+      "id": "run-01",
+      "workspace_id": "ws-demo-01",
+      "goal": "Implement product status filtering and empty state in demo shop",
+      "status": "completed",
+      "created_at": "2026-12-01T02:00:00Z",
+      "completed_at": "2026-12-01T02:20:00Z"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "wi-task-a",
+      "run_id": "run-01",
+      "title": "Task A: Implement product-status filtering",
+      "definition_of_done": "Filter products by status cleanly and pass pytest acceptance suite.",
+      "status": "accepted",
+      "created_at": "2026-12-01T02:01:00Z",
+      "updated_at": "2026-12-01T02:15:00Z"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "att-1",
+      "work_item_id": "wi-task-a",
+      "attempt_no": 1,
+      "session_hash": "ef5eee79e8d0c897fb4386ae12345678",
+      "status": "failed",
+      "started_at": "2026-12-01T02:02:00Z",
+      "ended_at": "2026-12-01T02:06:00Z",
+      "coverage_status": "complete"
+    },
+    {
+      "id": "att-2",
+      "work_item_id": "wi-task-a",
+      "attempt_no": 2,
+      "session_hash": "4408422476b4ef27654f08a812345678",
+      "status": "completed",
+      "started_at": "2026-12-01T02:08:00Z",
+      "ended_at": "2026-12-01T02:14:00Z",
+      "coverage_status": "complete"
+    }
+  ],
+  "usage_turns": [
+    {
+      "id": "turn-1-1",
+      "attempt_id": "att-1",
+      "ordinal": 1,
+      "occurred_at": "2026-12-01T02:05:00Z",
+      "model": "auto",
+      "credits": 0.1727430734660033,
+      "cost": null,
+      "duration_ms": 245937,
+      "tokens_in": null,
+      "tokens_out": null,
+      "snapshot_version": 1
+    },
+    {
+      "id": "turn-2-1",
+      "attempt_id": "att-2",
+      "ordinal": 1,
+      "occurred_at": "2026-12-01T02:13:00Z",
+      "model": "auto",
+      "credits": 0.17393444494195687,
+      "cost": null,
+      "duration_ms": 212731,
+      "tokens_in": null,
+      "tokens_out": null,
+      "snapshot_version": 1
+    }
+  ],
+  "acceptance_runs": [
+    {
+      "id": "acc-1",
+      "attempt_id": "att-1",
+      "suite_version": "demo-shop-v1",
+      "status": "failed",
+      "commit_sha": "abc1234",
+      "started_at": "2026-12-01T02:06:00Z",
+      "completed_at": "2026-12-01T02:06:02Z"
+    },
+    {
+      "id": "acc-2",
+      "attempt_id": "att-2",
+      "suite_version": "demo-shop-v1",
+      "status": "passed",
+      "commit_sha": "def5678",
+      "started_at": "2026-12-01T02:14:00Z",
+      "completed_at": "2026-12-01T02:14:02Z"
+    }
+  ],
+  "test_results": [
+    {
+      "id": "tr-1",
+      "acceptance_run_id": "acc-1",
+      "test_id": "test_shop.py::test_filter_by_draft_status",
+      "status": "failed",
+      "duration_ms": 12,
+      "summary": "Expected ['p2'], observed ['p1', 'p2', 'p3']"
+    },
+    {
+      "id": "tr-2",
+      "acceptance_run_id": "acc-2",
+      "test_id": "test_shop.py::test_filter_by_draft_status",
+      "status": "passed",
+      "duration_ms": 8,
+      "summary": "Filtered draft products accurately"
+    }
+  ],
+  "activity_events": [
+    {
+      "id": "evt-1",
+      "workspace_id": "ws-demo-01",
+      "event_type": "acceptance_failed",
+      "occurred_at": "2026-12-01T02:06:02Z",
+      "idempotency_key": "idem-evt-1",
+      "payload_version": 1
+    },
+    {
+      "id": "evt-2",
+      "workspace_id": "ws-demo-01",
+      "event_type": "acceptance_passed",
+      "occurred_at": "2026-12-01T02:14:02Z",
+      "idempotency_key": "idem-evt-2",
+      "payload_version": 1
+    }
+  ]
+}

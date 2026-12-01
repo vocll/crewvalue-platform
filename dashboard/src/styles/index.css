@@ -1,0 +1,106 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/space-grotesk/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-forest: #15251F;
+  --color-evergreen: #315E4B;
+  --color-lime: #D9EF73;
+  --color-canvas: #F5F6F0;
+  --color-paper: #FFFFFF;
+  --color-graphite: #29332D;
+  --color-neutral-100: #EDF0E7;
+  --color-neutral-200: #DDE2D7;
+  --color-neutral-500: #778078;
+  --color-success: #25805B;
+  --color-danger: #C74646;
+  --color-warning: #A66B15;
+  --color-info: #386B8D;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --shadow-card: 0 2px 10px rgb(21 37 31 / 6%);
+  --shadow-popover: 0 8px 28px rgb(21 37 31 / 12%);
+  --shadow-modal: 0 18px 48px rgb(21 37 31 / 18%);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 260ms;
+}
+
+@layer base {
+  html {
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    background-color: var(--color-canvas);
+    color: var(--color-graphite);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    color: var(--color-forest);
+    letter-spacing: -0.015em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-evergreen);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .type-h1 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 32px;
+    font-weight: 650;
+    line-height: 1.2;
+    color: var(--color-forest);
+  }
+
+  .type-h2 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-forest);
+  }
+
+  .type-h3 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-forest);
+  }
+
+  .type-metric {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 30px;
+    font-weight: 650;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-forest);
+  }
+}

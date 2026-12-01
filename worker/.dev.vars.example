@@ -1,0 +1,7 @@
+# Local Wrangler dev variables (never commit .dev.vars)
+APP_ENV=development
+CORS_ORIGIN=http://localhost:5173
+# Optional secret required on POST /v1/workspaces X-Provision-Secret when set:
+# PROVISION_SECRET=replace-with-random-secret
+# Optional explicit workspace ID pinned to public GET /v1/demo/summary:
+# PUBLIC_DEMO_WORKSPACE_ID=ws-recorded-demo-01
