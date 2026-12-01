@@ -5,7 +5,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <section
       className={cn(
-        'bg-paper rounded-lg border border-neutral-200 shadow-card p-5 transition-shadow duration-[180ms]',
+        'min-w-0 bg-paper rounded-lg border border-neutral-200 shadow-card p-5 transition-shadow duration-[180ms]',
         className,
       )}
       {...props}

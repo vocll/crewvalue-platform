@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         : 'Recorded session'
 
   return (
-    <div className="min-h-screen bg-canvas text-graphite flex flex-col lg:flex-row">
+    <div className="min-h-screen w-full overflow-x-hidden bg-canvas text-graphite flex flex-col lg:flex-row">
       {/* Desktop 248px sidebar & tablet compact bar */}
       <aside
         aria-label="Primary navigation"
@@ -184,7 +184,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-[68px] bg-paper border-b border-neutral-200 px-4 md:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
+        <header className="min-h-[68px] py-2 sm:py-0 bg-paper border-b border-neutral-200 px-4 md:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -198,7 +198,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-display font-semibold text-sm md:text-base text-forest truncate">
+                <span className="font-display font-semibold text-sm md:text-base text-forest truncate max-w-full">
                   {summary?.cohort.workspace_name ?? 'CREWVALUE Public Economics Demo'}
                 </span>
                 <Badge tone={modeLabel === 'Live' ? 'success' : 'forest'}>{modeLabel}</Badge>

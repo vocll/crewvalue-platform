@@ -117,6 +117,7 @@ export function AnalyticsPage() {
                     stackId="a"
                     fill="#C74646"
                     radius={[0, 0, 0, 0]}
+                    isAnimationActive={false}
                   />
                   <Bar
                     dataKey="deliveryCredits"
@@ -124,6 +125,7 @@ export function AnalyticsPage() {
                     stackId="a"
                     fill="#315E4B"
                     radius={[4, 4, 0, 0]}
+                    isAnimationActive={false}
                   />
                 </BarChart>
               </ResponsiveContainer>
