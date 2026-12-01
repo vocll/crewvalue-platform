@@ -14,8 +14,8 @@
 **Category:** Frankenstein  
 **Live Application URL:** https://crewvalue-dashboard.pages.dev  
 **Cloud API Health Check:** https://crewvalue-api.deadwalkers008.workers.dev/health  
-**Main Repository (`crewvalue-platform`):** `[TBD: publish via T80 and paste actual public GitHub URL]`  
-**Connector Repository (`crewvalue-connector`):** `[TBD: publish via T80 and paste actual public GitHub URL]`  
+**Main Repository (`crewvalue-platform`):** https://github.com/vocll/crewvalue-platform  
+**Connector Repository (`crewvalue-connector`):** https://github.com/vocll/crewvalue-connector  
 **Demo Video:** `[TBD: upload public YouTube video (< 3 min) via T83 and paste actual URL]`
 
 #### The Problem
@@ -71,13 +71,13 @@ CREWVALUE Connector is the native Kiro Crew application powering CREWVALUE's ver
 
 Built with `app.json`, scoped Kiro Crew permissions, dedicated worker/reviewer agent configs (`agents/crewvalue-worker.json`, `agents/acceptance-reviewer.json`), a local FastAPI backend, and an ESM React UI (`ui/dist/index.mjs`), CREWVALUE Connector focuses strictly on reliable task-to-session attribution, independent acceptance gating, and honest coverage disclosure.
 
-**Connector Repository URL:** `[TBD: publish crewvalue-connector via T80 and paste actual public GitHub URL]`
+**Connector Repository URL:** https://github.com/vocll/crewvalue-connector
 
 ---
 
-## 4. Remaining External Actions Before Submit (`T80`, `T83`–`T87`)
+## 4. Remaining External Actions Before Submit (`T81`, `T83`–`T87`)
 
-- [ ] `T80`: Create public GitHub repos `crewvalue-platform` and `crewvalue-connector`, push `main`, verify MIT `LICENSE` and public visibility in a logged-out browser.
+- [x] `T80`: Created public GitHub repos `vocll/crewvalue-platform` and `vocll/crewvalue-connector`, pushed `main` with MIT `LICENSE` files.
 - [ ] `T81`: Review captured live dashboard screenshots from `https://crewvalue-dashboard.pages.dev` (plus local Kiro Crew app screenshot if desired for slide/video).
 - [ ] `T83`: Record and publicly upload `< 3 min` 1080p YouTube demo video following [`DEMO_RUNBOOK.md`](DEMO_RUNBOOK.md).
 - [ ] `T84`–`T86`: Complete Devpost form (paste GitHub URLs, Pages URL, YouTube URL, Best Kiro Crew App metadata), verify eligibility/category rules, and verify judge access logged-out.
