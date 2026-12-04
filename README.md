@@ -2,6 +2,11 @@
 
 **The Economics of Verified AI Work — Stop measuring how much AI works. Start measuring how much verified work AI delivers.**
 
+> **Live Demo & Companion Repository**
+> - **Live Public Dashboard (No Login):** https://crewvalue-dashboard.pages.dev/demo
+> - **Live Cloud API Health:** https://crewvalue-api.deadwalkers008.workers.dev/health
+> - **Native Kiro Crew App (`crewvalue-connector`):** https://github.com/vocll/crewvalue-connector
+
 `crewvalue-platform` hosts the public/cloud half of CREWVALUE:
 - **`worker/`** — TypeScript + Hono API on Cloudflare Workers backed by Cloudflare D1 (`migrations/0001_initial_schema.sql`).
 - **`dashboard/`** — Logged-out public React + Tailwind CSS + Recharts dashboard built with the Deep Forest editorial finance design system.
